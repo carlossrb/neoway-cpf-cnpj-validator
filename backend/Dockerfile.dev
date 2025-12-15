@@ -1,0 +1,23 @@
+FROM node:24-alpine3.20
+
+RUN npm install -g pnpm@10.17.1
+WORKDIR /app
+
+COPY package.json pnpm-workspace.yaml ./
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/validator/package.json ./packages/validator/
+
+RUN pnpm install
+
+COPY . .
+
+# Build shared package (required before running validator)
+RUN pnpm build
+
+# Generate Prisma Client (required before running migrations or application)
+RUN pnpm --filter @neoway/validator generate
+
+ENV NODE_ENV=development
+EXPOSE 3000
+
+CMD ["pnpm", "start:dev"]

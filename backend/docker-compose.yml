@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: neoway-database
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${PG_USERNAME}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DATABASE}
+    ports:
+      - '${PG_PORT}:5432'
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USERNAME} -d ${PG_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: neoway-redis
+    env_file: .env
+    ports:
+      - '${REDIS_PORT}:6379'
+
+  validator:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: neoway-validator-api
+    env_file: .env
+    working_dir: /app
+    command: pnpm --filter @neoway/validator start:dev
+    environment:
+      DATABASE_URL: postgresql://${PG_USERNAME}:${PG_PASSWORD}@postgres:5432/${PG_DATABASE}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      VALIDATOR_PORT: 3000
+    volumes:
+      - ./:/app
+      - pnpm-cache:/root/.local/share/pnpm
+      - turbo-cache:/app/.turbo
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      migration:
+        condition: service_completed_successfully
+
+  migration:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: neoway-validator-migration
+    env_file: .env
+    working_dir: /app
+    command: sh -c "pnpm --filter @neoway/validator generate && pnpm --filter @neoway/validator migrate:dev"
+    environment:
+      DATABASE_URL: postgresql://${PG_USERNAME}:${PG_PASSWORD}@postgres:5432/${PG_DATABASE}
+    volumes:
+      - ./:/app
+      - pnpm-cache:/root/.local/share/pnpm
+      - turbo-cache:/app/.turbo
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres:
+  pnpm-cache:
+  turbo-cache:

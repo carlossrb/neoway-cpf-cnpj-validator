@@ -1,0 +1,27 @@
+{
+  "collection": "@nestjs/schematics",
+  "projects": {
+    "@neoway/validator": {
+      "type": "application",
+      "root": "packages/validator",
+      "entryFile": "src/main",
+      "sourceRoot": "packages/validator/src",
+      "compilerOptions": {
+        "assets": [],
+        "tsConfigPath": "packages/validator/tsconfig.build.json"
+      }
+    },
+    "@neoway/shared": {
+      "type": "library",
+      "root": "packages/shared",
+      "entryFile": "src/index",
+      "sourceRoot": "packages/shared/src",
+      "compilerOptions": {
+        "tsConfigPath": "packages/shared/tsconfig.build.json"
+      }
+    }
+  },
+  "compilerOptions": {
+    "plugins": []
+  }
+}

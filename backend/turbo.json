@@ -1,0 +1,69 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["**/.env*"],
+  "globalEnv": ["NODE_ENV", "DATABASE_URL", "VALIDATOR_PORT"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "env": ["NODE_ENV"]
+    },
+    "test": {
+      "dependsOn": ["build", "generate"],
+      "outputs": ["coverage/**"],
+      "env": ["NODE_ENV", "CI"]
+    },
+    "test:watch": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "outputs": [],
+      "env": ["NODE_ENV"]
+    },
+    "format": {
+      "outputs": [],
+      "env": ["NODE_ENV"]
+    },
+    "generate": {
+      "outputs": [],
+      "env": ["NODE_ENV"],
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "migrate:dev": {
+      "dependsOn": ["generate"],
+      "outputs": [],
+      "env": ["DATABASE_URL"],
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "migrate:prod": {
+      "dependsOn": ["generate"],
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
+    "studio": {
+      "dependsOn": ["generate"],
+      "cache": false,
+      "persistent": true,
+      "env": ["DATABASE_URL"]
+    },
+    "start": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true,
+      "env": ["NODE_ENV", "VALIDATOR_PORT"]
+    },
+    "start:dev": {
+      "dependsOn": ["generate"],
+      "cache": false,
+      "persistent": true,
+      "env": ["NODE_ENV", "VALIDATOR_PORT"]
+    },
+    "start:prod": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true,
+      "env": ["NODE_ENV", "VALIDATOR_PORT"]
+    }
+  }
+}

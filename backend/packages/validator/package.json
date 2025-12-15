@@ -1,0 +1,30 @@
+{
+  "name": "@neoway/validator",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.x",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "prebuild": "rimraf dist",
+    "build": "pnpm run prebuild && pnpm nest build @neoway/validator",
+    "start": "pnpm nest start @neoway/validator",
+    "start:dev": "pnpm nest start @neoway/validator --watch",
+    "start:debug": "pnpm nest start @neoway/validator --debug --watch",
+    "start:prod": "node dist/src/main",
+    "lint": "eslint \"src/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "generate": "pnpm prisma generate",
+    "migrate:dev": "pnpm prisma migrate dev",
+    "migrate:prod": "pnpm prisma migrate deploy",
+    "studio": "pnpm prisma studio"
+  },
+  "dependencies": {
+    "@neoway/shared": "workspace:*",
+    "@nestjs/swagger": "^11.2.0"
+  }
+}
